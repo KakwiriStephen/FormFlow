@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Test</title>
+</head>
+<body>
+    <h1>Admin Test Page</h1>
+    <div id="status">Loading...</div>
+    <div id="forms"></div>
+    <div id="submissions"></div>
+
+    <script>
+        async function testAdmin() {
+            try {
+                // Test login
+                const loginResponse = await fetch('http://localhost:8000/api/auth/login/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'admin123'
+                    })
+                });
+                
+                const loginData = await loginResponse.json();
+                document.getElementById('status').innerHTML = 'Login: ' + (loginResponse.ok ? 'Success' : 'Failed');
+                
+                if (loginResponse.ok) {
+                    const token = loginData.access;
+                    
+                    // Test forms API
+                    const formsResponse = await fetch('http://localhost:8000/api/forms/', {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    
+                    const formsData = await formsResponse.json();
+                    document.getElementById('forms').innerHTML = 'Forms: ' + (formsResponse.ok ? 'Success (' + formsData.count + ' forms)' : 'Failed');
+                    
+                    // Test submissions API
+                    const submissionsResponse = await fetch('http://localhost:8000/api/submissions/', {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    
+                    const submissionsData = await submissionsResponse.json();
+                    document.getElementById('submissions').innerHTML = 'Submissions: ' + (submissionsResponse.ok ? 'Success (' + submissionsData.count + ' submissions)' : 'Failed');
+                }
+            } catch (error) {
+                document.getElementById('status').innerHTML = 'Error: ' + error.message;
+            }
+        }
+        
+        testAdmin();
+    </script>
+</body>
+</html>
